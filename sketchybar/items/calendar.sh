@@ -3,7 +3,7 @@
 calendar=(
   icon=cal
   icon.font="$FONT:Black:12.0"
-  icon.padding_right=0
+  icon.padding_right=8
   label.width=45
   label.align=right
   padding_left=$PILL_GAP

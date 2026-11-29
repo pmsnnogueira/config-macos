@@ -7,19 +7,35 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "debugger": {
+    "button": false
+  },
+  "auto_update": false,
+  "proxy": "",
+  "calls": {
+    "mute_on_join": true
+  },
+  "use_system_window_tabs": false,
+  "tab_bar": {
+    "show": true
+  },
   "diff_view_style": "split",
   "outline_panel": {
     "dock": "left"
   },
   "collaboration_panel": {
+    "button": false,
     "dock": "left"
   },
   "git_panel": {
-    "dock": "left"
+    "group_by": "staging",
+    "tree_view": true,
+    "dock": "right"
   },
   "icon_theme": "VSCode Icons for Zed (Dark NestJS)",
   "project_panel": {
-    "dock": "left"
+    "button": true,
+    "dock": "right"
   },
   "lsp": {
     "vtsls": {
@@ -42,6 +58,7 @@
     "trust_all_worktrees": false
   },
   "agent": {
+    "button": false,
     "dock": "right",
     "default_profile": "ask",
     "default_model": {

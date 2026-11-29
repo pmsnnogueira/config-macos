@@ -15,7 +15,16 @@ configstore
 *
 
 !sketchybar
+!sketchybar/**
+sketchybar/.remember/
 !alacritty
 !yabai
+!yabai/**
 !zed
 !scripts
+!skhd
+!skhd/**
+!aerospace
+!aerospace/**
+!wm
+!wm/**

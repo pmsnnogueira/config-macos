@@ -1,0 +1,71 @@
+# yabai backend keymap -- mirrors ~/.config/aerospace/aerospace.toml's
+# [mode.main.binding] 1:1 so cmd+N etc. feel identical on both backends.
+# Swapped in by ~/.config/wm/switch.sh (copied onto skhd/skhdrc); never
+# edit skhd/skhdrc directly, edit this file or skhd/aerospace/skhdrc.
+
+# open terminal
+cmd - return : open -na "/Applications/alacritty.app"
+
+# swallow cmd+h (native "Hide") -- same reasoning as the AeroSpace side:
+# hiding pulls a window out of the BSP layout and it doesn't reliably
+# snap back to the same slot.
+cmd - h : true
+
+# focus workspace (cmd + number) -- per-monitor via ws.sh, see that file
+# for why (yabai's own space indices are global, not per-display)
+cmd - 1 : ~/.config/yabai/ws.sh focus 1
+cmd - 2 : ~/.config/yabai/ws.sh focus 2
+cmd - 3 : ~/.config/yabai/ws.sh focus 3
+cmd - 4 : ~/.config/yabai/ws.sh focus 4
+cmd - 5 : ~/.config/yabai/ws.sh focus 5
+cmd - 6 : ~/.config/yabai/ws.sh focus 6
+cmd - 7 : ~/.config/yabai/ws.sh focus 7
+cmd - 8 : ~/.config/yabai/ws.sh focus 8
+cmd - 9 : ~/.config/yabai/ws.sh focus 9
+
+# window focus (alt + hjkl -> south/north/west/east)
+alt - j : yabai -m window --focus south
+alt - k : yabai -m window --focus north
+alt - h : yabai -m window --focus west
+alt - l : yabai -m window --focus east
+
+# monitor focus (ctrl + hjkl -- same keys as window focus, different modifier)
+ctrl - j : yabai -m display --focus south
+ctrl - k : yabai -m display --focus north
+ctrl - h : yabai -m display --focus west
+ctrl - l : yabai -m display --focus east
+
+# toggle float
+shift + cmd - t : yabai -m window --toggle float --grid 4:4:1:1:2:2
+
+# toggle fullscreen (zoom to fill the space)
+shift + cmd - f : yabai -m window --toggle zoom-fullscreen
+
+# balance tree sizes
+shift + cmd - e : yabai -m space --balance
+
+# move/swap windows (shift+cmd + hjkl)
+shift + cmd - j : yabai -m window --swap south
+shift + cmd - k : yabai -m window --swap north
+shift + cmd - h : yabai -m window --swap west
+shift + cmd - l : yabai -m window --swap east
+
+# move window to display + follow (shift+ctrl + hl -> west/east)
+shift + ctrl - h : yabai -m window --display west; yabai -m display --focus west
+shift + ctrl - l : yabai -m window --display east; yabai -m display --focus east
+
+# move window to workspace N (cmd+shift + number) -- same ws.sh helper
+cmd + shift - 1 : ~/.config/yabai/ws.sh move 1
+cmd + shift - 2 : ~/.config/yabai/ws.sh move 2
+cmd + shift - 3 : ~/.config/yabai/ws.sh move 3
+cmd + shift - 4 : ~/.config/yabai/ws.sh move 4
+cmd + shift - 5 : ~/.config/yabai/ws.sh move 5
+cmd + shift - 6 : ~/.config/yabai/ws.sh move 6
+cmd + shift - 7 : ~/.config/yabai/ws.sh move 7
+cmd + shift - 8 : ~/.config/yabai/ws.sh move 8
+cmd + shift - 9 : ~/.config/yabai/ws.sh move 9
+
+# enable/disable/restart yabai (was: AeroSpace's enable off/on)
+ctrl + alt - q : yabai --stop-service
+ctrl + alt - s : yabai --start-service
+ctrl + alt - r : yabai --restart-service && brew services restart sketchybar

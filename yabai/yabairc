@@ -12,6 +12,28 @@ yabai -m signal --add event=display_added action="sleep 2 && $HOME/.config/yabai
 yabai -m signal --add event=display_removed action="sleep 1 && $HOME/.config/yabai/create_spaces.sh"
 yabai -m signal --add event=window_created action="sketchybar --trigger windows_on_spaces"
 yabai -m signal --add event=window_destroyed action="sketchybar --trigger windows_on_spaces"
+# Keeps the sketchybar pill highlight in sync with every space switch
+# (cmd+N, click on a pill, Mission Control gesture, ...) -- without this
+# the pills only ever update right after create_spaces.sh runs.
+yabai -m signal --add event=space_changed action="sketchybar --trigger yabai_space_change"
+
+# Pills are built per-display from however many spaces actually exist
+# right now (see items/yabai/spaces.sh), not a hardcoded 9 -- destroying
+# a space (Mission Control, etc.) should shrink the pill count to match
+# and stay shrunk, not get silently replenished (create_spaces.sh's
+# "always top up to 9" is intentionally only wired to
+# display_added/display_removed -- monitor hotplug -- not to this).
+# sync_space_pills.sh adds/removes just the pills that changed instead
+# of a full remove+rebuild.
+#
+# Confirmed by testing: space_created/space_destroyed don't reliably
+# fire for a Mission Control +/- on this build. mission_control_exit
+# does fire every time you leave Mission Control (switched spaces or
+# not), so that's the one actually doing the work here -- the other two
+# are kept in case a future build fixes them, since they'd fire sooner.
+yabai -m signal --add event=space_created action="$HOME/.config/sketchybar/plugins/yabai/sync_space_pills.sh"
+yabai -m signal --add event=space_destroyed action="$HOME/.config/sketchybar/plugins/yabai/sync_space_pills.sh"
+yabai -m signal --add event=mission_control_exit action="$HOME/.config/sketchybar/plugins/yabai/sync_space_pills.sh"
 
 $HOME/.config/yabai/create_spaces.sh
 

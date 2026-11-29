@@ -1,0 +1,130 @@
+# AeroSpace config — translated from ~/.config/yabai/yabairc + ~/.config/skhd/skhdrc
+# https://nikitabobko.github.io/AeroSpace/guide
+
+# Confirmed by testing: with this on, AeroSpace relaunches itself at
+# every login regardless of which backend ~/.config/wm/current says is
+# active -- it came back on its own after a macOS restart while yabai
+# was the active backend, and the two fought over the same windows'
+# layout (looked exactly like a rendering bug, wasn't one). wm/switch.sh
+# flips this for you on every switch -- don't hand-edit it back to true,
+# switch to aerospace instead and let the script do it.
+start-at-login = false
+
+# Keep the sketchybar "spaces" item in sync (replaces the old yabai signals
+# that used to drive sketchybar/plugins/space.sh).
+exec-on-workspace-change = ['/bin/bash', '-c', 'sketchybar --trigger aerospace_workspace_change']
+
+# yabai: layout bsp / window_placement second_child -> closest AeroSpace equivalent
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+# yabai had mouse_follows_focus/focus_follows_mouse both off -> AeroSpace never
+# moves focus or the cursor on hover, so there's nothing to configure here.
+
+# NOT PORTED (no AeroSpace equivalent, these were yabai scripting-addition features):
+#   window_border*, window_shadow, window_opacity*, window_border_radius,
+#   insert_feedback_color, mouse_modifier/mouse_action1/mouse_action2/mouse_drop_action
+
+[gaps]
+inner.horizontal = 8
+inner.vertical   = 8
+# top_padding (10) + external_bar height (35), since AeroSpace has no
+# "external_bar" concept -- you just reserve the space with the outer gap.
+# Per-monitor: the built-in display's OS-reported usable area already
+# reserves ~32px on its own (notch-related, confirmed stable, unrelated to
+# auto-hide-menu-bar), so its gap is reduced to compensate -- otherwise it
+# stacks on top of ours.
+outer.top = [
+  { monitor.1 = 13 },
+  45,
+]
+outer.bottom = 10
+outer.left   = 10
+outer.right  = 10
+
+# yabai: rule --add app="..." manage=off -> closest equivalent is floating,
+# AeroSpace has no "unmanaged" state.
+[[on-window-detected]]
+if.app-id = 'com.apple.systempreferences'
+run = ['layout floating']
+
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = ['layout floating']
+
+[[on-window-detected]]
+if.app-id = 'com.apple.archiveutility'
+run = ['layout floating']
+
+# No static workspace-to-monitor-force-assignment table here on purpose --
+# that would cap the number of monitors this ever works for. ws.sh already
+# explicitly focus-monitor's the right screen before creating/switching a
+# namespaced workspace (ws<monitor-id>_<n>), which works for any monitor
+# count with no config changes ever needed.
+
+[mode.main.binding]
+
+# open terminal (was: cmd - return in skhd)
+cmd-enter = 'exec-and-forget open -na /Applications/alacritty.app'
+
+# focus workspace (cmd + number) -- per-monitor via ws.sh, see that file for why
+cmd-1 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 1'
+cmd-2 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 2'
+cmd-3 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 3'
+cmd-4 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 4'
+cmd-5 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 5'
+cmd-6 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 6'
+cmd-7 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 7'
+cmd-8 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 8'
+cmd-9 = 'exec-and-forget ~/.config/aerospace/ws.sh focus 9'
+
+# window focus (alt + hjkl -> south/north/west/east)
+alt-j = 'focus down'
+alt-k = 'focus up'
+alt-h = 'focus left'
+alt-l = 'focus right'
+
+# monitor focus (ctrl + hjkl -- same keys as window focus, different modifier)
+ctrl-j = 'focus-monitor down'
+ctrl-k = 'focus-monitor up'
+ctrl-h = 'focus-monitor left'
+ctrl-l = 'focus-monitor right'
+
+# mirror / rotate -- NOT PORTED. AeroSpace has no mirror or tree-rotate
+# command, and no way to query window geometry to script an equivalent.
+# shift-cmd-y / shift-cmd-x / shift-cmd-r left unbound.
+
+# toggle float
+shift-cmd-t = 'layout floating tiling'
+
+# toggle fullscreen
+shift-cmd-f = 'fullscreen'
+
+# balance tree sizes
+shift-cmd-e = 'balance-sizes'
+
+# move/swap windows (shift+cmd + hjkl)
+shift-cmd-j = 'move down'
+shift-cmd-k = 'move up'
+shift-cmd-h = 'move left'
+shift-cmd-l = 'move right'
+
+# move window to display + follow (shift+ctrl + hl -> west/east)
+shift-ctrl-h = ['move-node-to-monitor left', 'focus-monitor left']
+shift-ctrl-l = ['move-node-to-monitor right', 'focus-monitor right']
+
+# move window to workspace N (cmd+shift + number)
+cmd-shift-1 = 'exec-and-forget ~/.config/aerospace/ws.sh move 1'
+cmd-shift-2 = 'exec-and-forget ~/.config/aerospace/ws.sh move 2'
+cmd-shift-3 = 'exec-and-forget ~/.config/aerospace/ws.sh move 3'
+cmd-shift-4 = 'exec-and-forget ~/.config/aerospace/ws.sh move 4'
+cmd-shift-5 = 'exec-and-forget ~/.config/aerospace/ws.sh move 5'
+cmd-shift-6 = 'exec-and-forget ~/.config/aerospace/ws.sh move 6'
+cmd-shift-7 = 'exec-and-forget ~/.config/aerospace/ws.sh move 7'
+
+# enable/disable/restart AeroSpace (was: yabai --stop/start/restart-service)
+# "enable off/on" pauses tiling without quitting the app -- closest match to
+# yabai's stop/start-service. For a true restart, kill + reopen the app.
+ctrl-alt-q = 'exec-and-forget aerospace enable off'
+ctrl-alt-s = 'exec-and-forget aerospace enable on'
+ctrl-alt-r = 'exec-and-forget osascript -e "quit app \"AeroSpace\"" && sleep 1 && open -a AeroSpace && brew services restart sketchybar'

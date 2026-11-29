@@ -34,8 +34,19 @@ sketchybar --default "${DEFAULT_ARGS[@]}"
 
 # Left
 source "$ITEM_DIR/apple.sh"
-source "$ITEM_DIR/spaces.sh"
-source "$ITEM_DIR/front_app.sh"
+
+# Which window-manager backend is active (yabai vs AeroSpace, see
+# ~/.config/wm/switch.sh) decides which spaces/front_app pair gets
+# sourced -- this is the only place that needs to know. Defaults to
+# aerospace if the marker is somehow missing.
+WM_BACKEND="$(cat "$HOME/.config/wm/current" 2>/dev/null || echo aerospace)"
+if [ "$WM_BACKEND" = "yabai" ]; then
+  source "$ITEM_DIR/yabai/spaces.sh"
+  source "$ITEM_DIR/yabai/front_app.sh"
+else
+  source "$ITEM_DIR/spaces.sh"
+  source "$ITEM_DIR/front_app.sh"
+fi
 
 # Center
 #source "$ITEM_DIR/spotify.sh"
