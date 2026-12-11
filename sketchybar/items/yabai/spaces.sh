@@ -8,12 +8,6 @@ SPACE_ICONS=("1" "2" "3" "4" "5" "6" "7" "8" "9")
 
 sketchybar --add event yabai_space_change
 
-# See ../spaces.sh for why this matters: on a display_change rebuild,
-# items created after front_app already exists need --move to land back
-# in the right spot instead of appending after everything else.
-FRONT_APP_EXISTS=0
-sketchybar --query front_app >/dev/null 2>&1 && FRONT_APP_EXISTS=1
-
 # Pair sketchybar's "arrangement-id" with yabai's own display "index" by
 # matching frame origin (x,y) -- both ultimately come from the same
 # CGDisplayBounds, so this is an exact match and doesn't need the
@@ -83,6 +77,13 @@ for idx in "${!RESULT_ARR[@]}"; do
   arr_id="${RESULT_ARR[$idx]}"
   y_id="${RESULT_YABAI[$idx]}"
 
+  # See ../spaces.sh for why this matters: on a display_change rebuild,
+  # items created after this display's front_app.$y_id already exists
+  # need --move to land back in the right spot instead of appending
+  # after everything else.
+  FRONT_APP_EXISTS=0
+  sketchybar --query "front_app.$y_id" >/dev/null 2>&1 && FRONT_APP_EXISTS=1
+
   # Per user decision: pills track however many spaces actually exist on
   # this display right now (capped at 9, cmd+1..9's range) -- destroying
   # a space shrinks the pill count and it stays shrunk, it's not
@@ -118,7 +119,7 @@ for idx in "${!RESULT_ARR[@]}"; do
                --set "$name" "${space[@]}" \
                --subscribe "$name" mouse.clicked yabai_space_change
 
-    [ "$FRONT_APP_EXISTS" = "1" ] && sketchybar --move "$name" before front_app
+    [ "$FRONT_APP_EXISTS" = "1" ] && sketchybar --move "$name" before "front_app.$y_id"
   done
 
   spaces=(

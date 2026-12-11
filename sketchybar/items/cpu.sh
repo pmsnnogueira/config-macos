@@ -1,53 +1,19 @@
 #!/bin/bash
 
-cpu_top=(
-  label.font="$FONT:Semibold:7"
-  label=CPU
-  icon.drawing=off
-  width=0
-  padding_right=15
-  y_offset=6
-)
-
+# Visually rightmost in the system.stats pill (sketchybar stacks "right"
+# items so the first one added ends up rightmost) -- keeps the normal
+# default right-edge padding (matches every other pill) and only tightens
+# its left side, which faces ram inside the shared pill.
 cpu_percent=(
-  label.font="$FONT:Heavy:12"
+  icon=$CPU_ICON
+  icon.font="MesloLGMDZ Nerd Font:Regular:14.0"
+  icon.color=$ICON_COLOR
+  icon.padding_left=5
+  padding_left=0
   label=CPU
-  y_offset=-4
-  padding_right=15
-  width=55
-  icon.drawing=off
   update_freq=2
   mach_helper="$HELPER"
 )
 
-cpu_sys=(
-  width=0
-  graph.color=$RED
-  graph.fill_color=$RED
-  label.drawing=off
-  icon.drawing=off
-  background.height=30
-  background.drawing=on
-  background.color=$TRANSPARENT
-)
-
-cpu_user=(
-  graph.color=$BLUE
-  label.drawing=off
-  icon.drawing=off
-  background.height=30
-  background.drawing=on
-  background.color=$TRANSPARENT
-)
-
-sketchybar --add item cpu.top right              \
-           --set cpu.top "${cpu_top[@]}"         \
-                                                 \
-           --add item cpu.percent right          \
-           --set cpu.percent "${cpu_percent[@]}" \
-                                                 \
-           --add graph cpu.sys right 75          \
-           --set cpu.sys "${cpu_sys[@]}"         \
-                                                 \
-           --add graph cpu.user right 75         \
-           --set cpu.user "${cpu_user[@]}"
+sketchybar --add item cpu.percent right      \
+           --set cpu.percent "${cpu_percent[@]}"

@@ -8,7 +8,6 @@ volume_icon=(
   icon.color=$ICON_COLOR
   icon.font="$FONT:Regular:14.0"
   label.align=left
-  label.font="$FONT:Regular:14.0"
   click_script="$PLUGIN_DIR/volume_click.sh"
   background.drawing=$ITEM_PILL_DRAWING
   background.color=$BACKGROUND_1

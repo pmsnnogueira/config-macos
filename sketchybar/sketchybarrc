@@ -48,6 +48,18 @@ else
   source "$ITEM_DIR/front_app.sh"
 fi
 
+# Always-present fallback subscriber for display_change/system_woke/
+# yabai_ready: the front_app item(s) sourced just above are the only
+# other subscribers to these events, and they're created by querying
+# the WM, which can silently create nothing if it isn't responding yet
+# (no error, just an empty item list) -- see
+# plugins/wm_rebuild_anchor.sh for the full story. This item exists no
+# matter what the WM did, so there's always something to retry through.
+sketchybar --add item wm_rebuild_anchor left                      \
+           --set wm_rebuild_anchor drawing=off width=0 updates=on  \
+           script="$PLUGIN_DIR/wm_rebuild_anchor.sh"               \
+           --subscribe wm_rebuild_anchor display_change system_woke yabai_ready
+
 # Center
 #source "$ITEM_DIR/spotify.sh"
 
@@ -57,7 +69,8 @@ source "$ITEM_DIR/calendar.sh"
 #source "$ITEM_DIR/github.sh"
 source "$ITEM_DIR/battery.sh"
 source "$ITEM_DIR/volume.sh"
-#source "$ITEM_DIR/cpu.sh"
+source "$ITEM_DIR/cpu.sh"
+source "$ITEM_DIR/ram.sh"
 
 # Forcing all item scripts to run (never do this outside of sketchybarrc)
 sketchybar --update

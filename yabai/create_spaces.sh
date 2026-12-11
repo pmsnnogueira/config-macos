@@ -6,6 +6,48 @@
 # to the desired count, the extras are left alone instead of scattering
 # windows onto neighboring spaces (which is what used to happen when
 # plugging/unplugging an external monitor).
+#
+# This script is invoked from THREE uncoordinated triggers that can all
+# fire within the same lid-open/hotplug event: yabai's own
+# display_added/display_removed signals, and front_app.sh's
+# display_change/system_woke/yabai_ready rebuild. Without serialization,
+# two concurrent runs each compute MISSING against a stale space count
+# and both create/destroy spaces to reach 9, overshooting and then
+# correcting -- this is what caused spaces to visibly flicker in/out
+# for a long time (confirmed via racing "Item not found" spam in
+# sketchybar.err.log). front_app.sh already holds this same lock when
+# it calls this script directly, so it sets
+# SKETCHYBAR_REBUILD_LOCK_HELD to skip re-acquiring here (mkdir on an
+# already-held lock would just block until its own holder's timeout).
+# Budget raised 5s->20s to outlast front_app.sh's own worst-case hold
+# time of this same lock (its settle-wait loop alone can take up to
+# 10s) -- a shorter budget here just meant this script gave up waiting
+# and barged ahead unprotected while that rebuild was still mid-flight.
+LOCK_DIR="/tmp/sketchybar_spaces_rebuild_yabai.lock"
+
+# Marker for sync_space_pills.sh: the create/focus loop below fires a
+# yabai space_created signal for every space it creates (up to 9 for a
+# display filling from empty), and each one used to run
+# sync_space_pills.sh -- pure redundant work, since this script and its
+# caller already rebuild every pill from scratch, and it meant a queue
+# of up to 9 invocations each trying to touch pills before they existed
+# yet (confirmed in sketchybar.err.log as a solid ~40s stretch of
+# "front_app.2 not found" errors after a single wake, roughly one per
+# queued run). Set for this whole script's run, regardless of which of
+# the two call paths below is taken.
+MARKER="/tmp/sketchybar_full_rebuild_yabai.marker"
+touch "$MARKER"
+trap 'rm -f "$MARKER" 2>/dev/null' EXIT
+
+if [ -z "$SKETCHYBAR_REBUILD_LOCK_HELD" ]; then
+  i=0
+  while [ "$i" -lt 200 ]; do
+    mkdir "$LOCK_DIR" 2>/dev/null && break
+    i=$((i + 1))
+    sleep 0.1
+  done
+  trap 'rmdir "$LOCK_DIR" 2>/dev/null; rm -f "$MARKER" 2>/dev/null' EXIT
+fi
 
 DESIRED_SPACES_PER_DISPLAY=9
 

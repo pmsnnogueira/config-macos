@@ -44,3 +44,7 @@ VOLUME_66=􀊧
 VOLUME_33=􀊥
 VOLUME_10=􀊡
 VOLUME_0=􀊣
+
+# System Icons (MesloLGMDZ Nerd Font -- not in SF Pro, set icon.font explicitly)
+CPU_ICON=
+RAM_ICON=
